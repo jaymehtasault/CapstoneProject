@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Register Page</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #74ebd5, #9face6);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+    }
+
+    .container {
+      background: #fff;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+      width: 350px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin: 10px 0 5px;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus {
+      border-color: #6c63ff;
+    }
+
+    .toggle-container {
+      margin-top: 5px;
+      font-size: 14px;
+    }
+
+    small {
+      display: block;
+      margin-top: 5px;
+      font-weight: bold;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: 0.3s;
+    }
+
+    .register-btn { background: #6c63ff; }
+    .register-btn:hover { background: #5848c2; }
+
+    .login-btn { background: #00b894; }
+    .login-btn:hover { background: #019875; }
+
+    .cancel-btn { background: #d63031; }
+    .cancel-btn:hover { background: #c0392b; }
+
+    .message {
+      margin-top: 15px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: bold;
+      opacity: 0;
+      transition: opacity 0.5s ease-in-out;
+    }
+
+    .message.show { opacity: 1; }
+    .error { color: red; }
+    .success { color: green; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Register</h2>
+    <form id="registerForm">
+      <label for="username">Username</label>
+      <input type="text" id="username" placeholder="Enter username">
+
+      <label for="password">Password</label>
+      <input type="password" id="password" placeholder="Enter password">
+      <div class="toggle-container">
+        <input type="checkbox" onclick="togglePassword()"> Show Password
+      </div>
+      <small id="strengthMsg"></small>
+
+      <button type="submit" class="register-btn">Register</button>
+      <button type="button" class="login-btn" onclick="handleLogin()">Login</button>
+      <button type="reset" class="cancel-btn">Cancel</button>
+
+      <div class="message" id="message"></div>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById("registerForm");
+    const username = document.getElementById("username");
+    const password = document.getElementById("password");
+    const message = document.getElementById("message");
+    const strengthMsg = document.getElementById("strengthMsg");
+
+    // Autofill username from localStorage
+    window.onload = function() {
+      username.value = localStorage.getItem("username") || "";
+    };
+
+    // Password strength meter
+    password.oninput = function() {
+      const val = password.value;
+      if (val.length < 6) {
+        strengthMsg.textContent = "Weak";
+        strengthMsg.style.color = "red";
+      } else if (val.match(/[A-Z]/) && val.match(/[0-9]/)) {
+        strengthMsg.textContent = "Strong";
+        strengthMsg.style.color = "green";
+      } else {
+        strengthMsg.textContent = "Medium";
+        strengthMsg.style.color = "orange";
+      }
+    };
+
+    // Show/hide password
+    function togglePassword() {
+      password.type = password.type === "password" ? "text" : "password";
+    }
+
+    // Register button logic
+    form.onsubmit = function(event) {
+      event.preventDefault();
+      message.classList.remove("show");
+
+      if (username.value === "" || password.value === "") {
+        showMessage("Please fill out all fields.", "error");
+      } else if (password.value.length < 6) {
+        showMessage("Password must be at least 6 characters.", "error");
+      } else {
+        localStorage.setItem("username", username.value);
+        showMessage("Registration successful!", "success");
+      }
+    };
+
+    // Login button logic
+    function handleLogin() {
+      message.classList.remove("show");
+
+      if (username.value === "" || password.value === "") {
+        showMessage("Please fill out all fields.", "error");
+      } else {
+        showMessage("Login successful!", "success");
+        setTimeout(() => {
+          window.location.href = "dashboard.html"; // Replace with your actual page
+        }, 1500);
+      }
+    }
+
+    // Message display helper
+    function showMessage(text, type) {
+      message.textContent = text;
+      message.className = `message ${type} show`;
+    }
+  </script>
+</body>
+</html>
